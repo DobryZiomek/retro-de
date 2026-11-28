@@ -28,7 +28,7 @@
 #include <X11/keysym.h>
 #include <X11/Xft/Xft.h>
 
-#define RUI_VERSION "1.3"
+#define RUI_VERSION "1.4"
 
 /* ------------------------------------------------------------------ util */
 

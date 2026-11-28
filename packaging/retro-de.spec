@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           retro-de
-Version:        1.3
+Version:        1.4
 Release:        1
 Summary:        Small CDE / Windows 95 style desktop environment for X11
 License:        MIT

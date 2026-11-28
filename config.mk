@@ -1,6 +1,6 @@
 # retro-de build settings (included by the Makefile, dwm style).
 
-VERSION = 1.3
+VERSION = 1.4
 
 # install paths
 PREFIX  = /usr/local
