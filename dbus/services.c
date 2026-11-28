@@ -11,8 +11,11 @@
  *                            -> a retro-files --choose window
  *       Settings.Read / ReadOne / ReadAll (color-scheme: no preference)
  *
- * retro.conf: dbus_notifications = on|off, dbus_portal = on|off (to leave
- * the names to another notification daemon or xdg-desktop-portal).
+ *   org.kde.StatusNotifierWatcher  -> tray icons in retro-bar (sni.c)
+ *
+ * retro.conf: dbus_notifications, dbus_portal, dbus_tray = on|off (to
+ * leave the names to another notification daemon, xdg-desktop-portal or
+ * tray host).
  */
 #include "dbus.h"
 
@@ -306,6 +309,8 @@ on_retro_bus(const RuiBusMsg *m, void *ud)
 	DBuf b;
 
 	(void)ud;
+	if (sni_bus_call(m))
+		return;
 	if (!notif || strcmp(m->kind, "event"))
 		return;
 	rui_bus_fields(m->args, f, 2);
@@ -740,6 +745,8 @@ services_init(void)
 		else
 			rui_bus_listen("notify.*");
 	}
+	if (conf_on("dbus_tray"))
+		sni_init();
 	if (conf_on("dbus_portal")) {
 		portal = bus_builtin(portal_call);
 		if (bus_own(portal, PNAME) < 0)

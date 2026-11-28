@@ -63,6 +63,7 @@ static const struct {
 	{ "System/About retro-de", "retro-about" },
 	{ "Settings/Style Manager", "retro-settings" },
 	{ "Settings/Wallpaper", "retro-wallpaper" },
+	{ "Accessories/Screenshot", "retro-shot -s" },
 	{ "Settings/Display", "retro-display" },
 	{ "Settings/Screen Saver", "@screensaver" },
 	{ "Settings/Bluetooth", "retro-bt" },

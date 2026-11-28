@@ -87,6 +87,7 @@ event notify notify.closed 7\texpired
 | `wm` | retro-wm | each action from `keys.conf` by name, with its argument (`workspace 2`, `snap left`, `dnd on`, `move 10 0`); `windows` (one line per window: id, workspace or -1 for all, class, title, and `*` for the focused one); `focus ID`; `close_window ID`; `actions` |
 | `notify` | retro-bar | `show SUMMARY [BODY [SECONDS [ICON [URGENCY [ACTIONS [APP [REPLACES]]]]]]]` returns the notification's number. SECONDS is empty for `notification_time` or 0 to stay until clicked. ICON is a pictogram name (`terminal`, `folder`, `info` ...), an image path or an icon name (PNG, SVG, XPM). URGENCY is `low`, `normal` or `critical`. ACTIONS is `key:Label\|key2:Label2`, where the key `default` means a click on the popup itself. REPLACES is the number of a notification to update in place. Also `close ID`, `history` (one line each: id, time, app, summary, body), `clear`, `count` (total and unread) and `center` (opens the list). |
 | `launcher` | retro-bar | `run COMMAND` (also the `@terminal`, `@browser`, `@open` ... forms), `open FILE-OR-URL` (browser for URLs, file manager for folders, editor for other files) |
+| `sni` | retro-dbus | the tray: `list`, `activate`/`secondary`/`context ID X Y`, `scroll ID DELTA`, `menu ID` (lines: depth, id, `item`/`sep`/`sub`, flags `d` disabled and `c` checked, label), `click ID ITEMID` |
 
 | Event | Arguments |
 |---|---|
@@ -95,6 +96,8 @@ event notify notify.closed 7\texpired
 | `wm.dnd` | `on` or `off` |
 | `notify.clicked` | number |
 | `notify.action` | number, action key |
+| `sni.item` | id, status, title, icon file, `menu` if it has one, 1 if it is only a menu |
+| `sni.remove` | id |
 | `notify.closed` | number, then `expired`, `dismissed` or `closed` |
 
 retro-dbus (the optional D-Bus stand-in) uses `notify` and `launcher` for

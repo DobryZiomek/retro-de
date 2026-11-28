@@ -130,6 +130,17 @@ void notify_shutdown(void);
 int  notify_unread(void);
 void notify_center_toggle(int anchor_x);
 
+/* sni.c: tray icons of StatusNotifierItem programs (via retro-dbus) */
+void sni_bar_init(void);
+void sni_bar_event(const RuiBusMsg *m);
+int  sni_count(void);
+void sni_draw(RuiSurf *s, int first_slot, int sz);
+void sni_click(int k, XButtonEvent *e);
+const char *sni_title(int k);
+void sni_shutdown_bar(void);
+int  tray_slot(void);
+int  tray_sni_click(XButtonEvent *e);
+
 /* frontpanel.c */
 void fp_setup(void);
 int  fp_height(void);

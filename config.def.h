@@ -119,6 +119,8 @@ static const char *const keys[] = {
 	"Mod1+Shift+Tab cycle_back",
 	"Mod1+F4 close",
 	"Mod1+F2 exec retro-run",
+	"Print exec retro-shot", "Shift+Print exec retro-shot -s",
+	"Mod1+Print exec retro-shot -w",
 	"Mod1+F9 minimize",
 	"Mod1+F10 maximize",
 	"Mod1+F11 fullscreen",

@@ -600,6 +600,10 @@ on_bus(const RuiBusMsg *m, void *ud)
 	int i;
 
 	(void)ud;
+	if (!strcmp(m->kind, "event")) {
+		sni_bar_event(m);
+		return;
+	}
 	if (strcmp(m->kind, "call"))
 		return;
 	if (!strcmp(m->service, "launcher")) {
@@ -671,6 +675,7 @@ notify_init(void)
 	if (set->notify)
 		rui_bus_claim("notify");
 	rui_bus_claim("launcher");
+	sni_bar_init();
 }
 
 int

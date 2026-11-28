@@ -1756,6 +1756,31 @@ accept_conns(void)
 	}
 }
 
+/* ----------------------------------------------- for built-in services */
+
+/* a built-in follows signals too (it has no AddMatch call to make) */
+int
+bus_add_match(Conn *c, const char *rule)
+{
+	Match r;
+
+	if (match_parse(rule, &r) < 0)
+		return -1;
+	c->match = rui_realloc(c->match, (size_t)(c->nmatch + 1) *
+	    sizeof *c->match);
+	c->match[c->nmatch++] = r;
+	return 0;
+}
+
+/* the unique name behind a bus name, or NULL */
+const char *
+bus_owner(const char *name)
+{
+	Conn *c = resolve(name);
+
+	return c ? c->unique : NULL;
+}
+
 /* ------------------------------------------------------------------ main */
 
 static void
@@ -1967,6 +1992,7 @@ main(int argc, char **argv)
 	for (i = 0; i < MAX_CONNS; i++)
 		if (conns[i] && conns[i]->fd >= 0)
 			close(conns[i]->fd);
+	sni_shutdown();
 	close(lfd);
 	unlink(sock_path);
 	return 0;

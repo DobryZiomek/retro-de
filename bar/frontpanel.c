@@ -147,8 +147,9 @@ status_layout(void)
 	bar.r_tray.x = x;
 	bar.r_tray.y = y;
 	bar.r_tray.h = rowh;
-	bar.r_tray.w = bar.nicons ? bar.nicons * (sz + 2) + 2 : 0;
-	if (bar.nicons)
+	bar.r_tray.w = bar.nicons + sni_count() ? (bar.nicons + sni_count()) *
+	    (sz + 2) + 2 : 0;
+	if (bar.r_tray.w)
 		x += bar.r_tray.w + 2;
 	for (i = 0; i < bar.nap; i++) {
 		Applet *ap = &bar.ap[i];
@@ -540,6 +541,7 @@ fp_draw(void)
 	if (bar.r_tray.w)
 		rui_bevel(s, bar.r_tray.x, bar.r_tray.y, bar.r_tray.w, bar.r_tray.h,
 		    RUI_SUNKEN_THIN);
+	sni_draw(s, bar.nicons, tray_slot());
 	for (i = 0; i < bar.nap; i++)
 		if (bar.ap[i].r.w)
 			draw_applet(s, &bar.ap[i]);

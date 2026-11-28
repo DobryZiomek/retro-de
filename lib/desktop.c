@@ -839,7 +839,12 @@ rui_icon_lookup(const char *icon)
 	static const char *const cats[] = { "apps", "places", "devices",
 		"mimetypes", "categories", "status", "actions" };
 	static const char *const exts[] = { ".png", ".svg", ".xpm" };
-	const char *themes[3];
+	/* tried after hicolor when nothing (or an icon_theme without the
+	 * icon) is set: the themes most systems have */
+	static const char *const fallback[] = { "Adwaita", "AdwaitaLegacy",
+		"breeze", "Papirus", "gnome", "Tango" };
+	const char *themes[2 + sizeof fallback / sizeof fallback[0]];
+	char have[2 + sizeof fallback / sizeof fallback[0]][MAX_DIRS + 2];
 	char dirs[MAX_DIRS + 2][DIR_LEN], path[2048], *p;
 	int n, i, t, nt = 0;
 	size_t z, c, e;
@@ -870,11 +875,20 @@ rui_icon_lookup(const char *icon)
 	if (rui_settings()->icon_theme[0])
 		themes[nt++] = rui_settings()->icon_theme;
 	themes[nt++] = "hicolor";
+	for (z = 0; z < sizeof fallback / sizeof fallback[0]; z++)
+		if (strcmp(fallback[z], rui_settings()->icon_theme))
+			themes[nt++] = fallback[z];
+	/* only the theme folders that exist here are searched */
+	for (t = 0; t < nt; t++)
+		for (i = 0; i < n; i++)
+			have[t][i] = pathf(path, sizeof path, "%s/icons/%s", dirs[i],
+			    themes[t]) && access(path, X_OK) == 0;
 	for (t = 0; t < nt; t++)
 		for (z = 0; z < sizeof sizes / sizeof sizes[0]; z++)
 			for (c = 0; c < sizeof cats / sizeof cats[0]; c++)
 				for (i = 0; i < n; i++)
-					for (e = 0; e < sizeof exts / sizeof exts[0]; e++) {
+					for (e = 0; have[t][i] && e < sizeof exts /
+					    sizeof exts[0]; e++) {
 						if (!strcmp(sizes[z], "scalable") != !strcmp(exts[e],
 						    ".svg"))
 							continue;

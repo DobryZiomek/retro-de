@@ -725,6 +725,9 @@ unsigned char *rui_gunzip(const unsigned char *in, size_t inlen,
 unsigned char *rui_gzip_store(const unsigned char *in, size_t inlen,
                               size_t *outlen);
 unsigned long  rui_crc32(unsigned long crc, const unsigned char *p, size_t n);
+/* RGB (3 bytes a pixel) -> PNG file bytes (malloc'd), lib/pngenc.c */
+unsigned char *rui_png_encode(const unsigned char *px, int w, int h,
+                              size_t *len);
 /* PNG -> RGBA (malloc'd) */
 unsigned char *rui_png_decode(const unsigned char *buf, size_t len,
                               int *w, int *h);

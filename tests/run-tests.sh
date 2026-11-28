@@ -202,7 +202,7 @@ EOF
 for b in retro-wm retro-bar retro-desk retro-run retro-net retro-session \
     retro-settings retro-bt retro-display retro-calc retro-files \
     retro-programs retro-about retro-bus retro-msg retro-pkg retro-wallpaper \
-    retro-dbus; do
+    retro-shot retro-dbus; do
 	[ -x "$BIN/$b" ] || { say "missing binary $BIN/$b (run make first)"; exit 2; }
 done
 
@@ -290,6 +290,22 @@ kill $buspid; wait $buspid 2>/dev/null
 	fail "the bus socket was left behind"
 rmdir "$BUSDIR" 2>/dev/null
 
+# ---- retro-shot ---------------------------------------------------------------
+
+say "== retro-shot =="
+if "$BIN/retro-shot" -q -o "$WORK/shot.png" > "$WORK/logs/shot.out" 2>&1 &&
+    [ "$(head -c 8 "$WORK/shot.png" | od -An -c | tr -d ' ')" = '211PNG\r\n032\n' ]
+then
+	say "  ok    the screen is saved as PNG"
+else
+	fail "retro-shot did not write a PNG (see $WORK/logs/shot.out)"
+fi
+size=$(od -An -tu1 -j16 -N8 "$WORK/shot.png" | awk '{print $3*256+$4 "x" $7*256+$8}')
+if command -v xdpyinfo >/dev/null 2>&1; then
+	check_eq "$size" "$(xdpyinfo | awk '/dimensions/ {print $2}')" \
+		"the picture has the screen's size"
+fi
+
 # ---- retro-pkg ----------------------------------------------------------------
 
 say "== retro-pkg =="
@@ -373,6 +389,57 @@ if command -v dbus-send >/dev/null 2>&1; then
 		wait $servepid 2>/dev/null
 	else
 		say "  skip  Notify checks (gdbus not installed)"
+	fi
+	if python3 -c 'import dbus' 2>/dev/null; then
+		DBUS_SESSION_BUS_ADDRESS=$ADDR python3 - "$DB/sni.log" <<'PY' &
+import dbus, dbus.service, sys
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
+DBusGMainLoop(set_as_default=True)
+bus = dbus.SessionBus()
+log = open(sys.argv[1], "a")
+class Item(dbus.service.Object):
+    @dbus.service.method("org.freedesktop.DBus.Properties", in_signature="s", out_signature="a{sv}")
+    def GetAll(self, i):
+        px = dbus.ByteArray(bytes([255, 200, 30, 30]) * 256)
+        return {"Title": "Test Item", "Status": "Active", "Menu": dbus.ObjectPath("/M"),
+                "IconPixmap": dbus.Array([(dbus.Int32(16), dbus.Int32(16), px)], signature="(iiay)")}
+    @dbus.service.method("org.kde.StatusNotifierItem", in_signature="ii")
+    def Activate(self, x, y): log.write("activate\n"); log.flush()
+class Menu(dbus.service.Object):
+    @dbus.service.method("com.canonical.dbusmenu", in_signature="i", out_signature="b")
+    def AboutToShow(self, i): return False
+    @dbus.service.method("com.canonical.dbusmenu", in_signature="iias", out_signature="u(ia{sv}av)")
+    def GetLayout(self, p, d, props):
+        n = lambda i, pr, k=[]: dbus.Struct((dbus.Int32(i), dbus.Dictionary(pr, signature="sv"), dbus.Array(k, signature="v")), signature="ia{sv}av")
+        return (dbus.UInt32(1), n(0, {}, [n(1, {"label": "_Hello"}), n(2, {"type": "separator"})]))
+    @dbus.service.method("com.canonical.dbusmenu", in_signature="isvu")
+    def Event(self, i, e, v, t): log.write("event %d\n" % i); log.flush()
+Item(bus, "/StatusNotifierItem"); Menu(bus, "/M")
+bus.get_object("org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher").RegisterStatusNotifierItem(
+    bus.get_unique_name(), dbus_interface="org.kde.StatusNotifierWatcher")
+GLib.timeout_add(4000, lambda: sys.exit(0)); GLib.MainLoop().run()
+PY
+		snipid=$!
+		sleep 1.5
+		line=$(RETRO_BUS=$DB/bus "$BIN/retro-msg" call sni list)
+		case $line in
+		*"Test Item"*/*.xpm*menu*) say "  ok    a tray item is seen, its icon written" ;;
+		*) fail "retro-dbus tray item (got: $line)" ;;
+		esac
+		id=${line%%	*}
+		check_eq "$(RETRO_BUS=$DB/bus "$BIN/retro-msg" call sni menu "$id" |
+		    cut -f3,5 | tr '\t\n' ':;')" "item:Hello;sep:;" \
+			"its menu comes across (mnemonics gone)"
+		RETRO_BUS=$DB/bus "$BIN/retro-msg" call sni activate "$id" 1 2
+		RETRO_BUS=$DB/bus "$BIN/retro-msg" call sni click "$id" 1
+		sleep 0.5
+		check_eq "$(tr '\n' ';' < "$DB/sni.log")" "activate;event 1;" \
+			"clicks reach the program"
+		kill $snipid 2>/dev/null
+		wait $snipid 2>/dev/null
+	else
+		say "  skip  tray checks (python-dbus not installed)"
 	fi
 	kill $dbuspid2 $dbuspid1
 	wait $dbuspid2 $dbuspid1 2>/dev/null

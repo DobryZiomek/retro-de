@@ -35,7 +35,9 @@ retro-pkg                                      theme packages (.rtp)
 | `themes/` | Theme modules, built as `.so` and loaded with `dlopen(3)`. See `themes/README` |
 | `wm/ bar/ desk/ ...` | One directory per program, each a single `retro-*.c` |
 | `bus/` | `retro-bus` (the broker) and `retro-msg` (its command-line client); the client library is `lib/bus.c` |
-| `dbus/` | `retro-dbus`, the optional D-Bus session bus: `wire.c` (marshalling), `retro-dbus.c` (the bus), `services.c` (notifications and portals) |
+| `dbus/` | `retro-dbus`, the optional D-Bus session bus: `wire.c` (marshalling), `retro-dbus.c` (the bus), `services.c` (notifications and portals), `sni.c` (the tray watcher) |
+| `bar/sni.c` | retro-bar's side of the tray icons: drawing, clicks, menus |
+| `shot/` | `retro-shot`; its PNG encoder is `lib/pngenc.c`, shared with `tools/mkwall` |
 | `pkg/`, `wallpaper/` | `retro-pkg` (theme packages) and `retro-wallpaper` |
 | `lib/png.c`, `lib/svg.c` | inflate, gzip, a PNG decoder and an SVG rasteriser: images without libpng, zlib or librsvg |
 | `tools/mkwall.c` | Generates the bundled wallpapers at build time |

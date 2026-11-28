@@ -104,7 +104,7 @@ test_menu(void)
 
 	printf("[menu.conf]\n");
 	m = rui_menu_parse(rui_default_menu, "default");
-	CHECK(m->n == 10 && m->items[0].sub && rui_menu_count(m) == 37,
+	CHECK(m->n == 10 && m->items[0].sub && rui_menu_count(m) == 38,
 	    "embedded fallback menu: %d top-level entries, %d commands", m->n,
 	    rui_menu_count(m));
 	CHECK(!strcmp(m->items[0].label, "Programs") &&
@@ -127,7 +127,7 @@ test_menu(void)
 	    "malformed lines are skipped with a warning");
 	rui_menu_free(m);
 	m = rui_menu_load("/nonexistent/menu.conf");
-	CHECK(m && rui_menu_count(m) == 37, "missing menu.conf falls back");
+	CHECK(m && rui_menu_count(m) == 38, "missing menu.conf falls back");
 	rui_menu_free(m);
 }
 
@@ -328,7 +328,7 @@ test_images(const char *dir)
 		snprintf(path, sizeof path, "%s/test.xpm", dir);
 		img = image_load(&app, path);
 		CHECK(img && img->w == 4 && img->h == 2 && img->alpha &&
-		    img->alpha[0] == 0 && img->alpha[1] == 1 && img->rgb[3] == 255 &&
+		    img->alpha[0] == 0 && img->alpha[1] == 255 && img->rgb[3] == 255 &&
 		    img->rgb[4] == 0 && img->rgb[2 * 3 + 2] == 255 &&
 		    img->rgb[3 * 3] == 255 && img->rgb[3 * 3 + 1] == 255,
 		    "XPM3 with None, #rrggbb and named colours");
@@ -1351,6 +1351,31 @@ test_media(void)
 	CHECK(rgba && rgba[(1 * 20 + 1) * 4] < 40 && rgba[(1 * 20 + 18) * 4] > 215,
 	    "SVG linear gradient");
 	free(rgba);
+
+	/* PNG out and back in: a gradient with a repeated pattern */
+	{
+		unsigned char px[40 * 30 * 3], *enc;
+		size_t elen;
+		int x, y, same = 1;
+
+		for (y = 0; y < 30; y++)
+			for (x = 0; x < 40; x++) {
+				px[(y * 40 + x) * 3] = (unsigned char)(x * 6);
+				px[(y * 40 + x) * 3 + 1] = (unsigned char)(y * 8);
+				px[(y * 40 + x) * 3 + 2] = (unsigned char)((x / 4 + y / 4) % 2 *
+				    200);
+			}
+		enc = rui_png_encode(px, 40, 30, &elen);
+		rgba = enc ? rui_png_decode(enc, elen, &w, &h) : NULL;
+		for (x = 0; rgba && x < 40 * 30; x++)
+			if (memcmp(rgba + x * 4, px + x * 3, 3) || rgba[x * 4 + 3] != 255)
+				same = 0;
+		CHECK(rgba && w == 40 && h == 30 && same && elen < sizeof px,
+		    "PNG written, compressed (%lu of %lu bytes) and read back",
+		    (unsigned long)elen, (unsigned long)sizeof px);
+		free(enc);
+		free(rgba);
+	}
 }
 
 static void

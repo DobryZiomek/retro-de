@@ -16,7 +16,7 @@ LIB     = lib/libretroui.a
 LIBOBJS = lib/core.o lib/widgets.o lib/menu.o lib/sys.o lib/audio.o \
           lib/net.o lib/desktop.o lib/config.o lib/themes.o \
           lib/settings.o lib/power.o lib/programs.o lib/bt.o \
-          lib/icons.o lib/bus.o lib/png.o lib/svg.o
+          lib/icons.o lib/bus.o lib/png.o lib/svg.o lib/pngenc.o
 MODOBJS = modules/audio_sndio.o modules/audio_pipewire.o \
           modules/audio_pulseaudio.o modules/audio_alsa.o modules/audio_oss.o \
           modules/audio_mixerctl.o modules/net_iwd.o modules/net_wpa.o \
@@ -33,16 +33,16 @@ MAINOBJS = wm/retro-wm.o bar/retro-bar.o desk/retro-desk.o run/retro-run.o \
           bt/retro-bt.o display/retro-display.o calc/retro-calc.o \
           files/retro-files.o programs/retro-programs.o about/retro-about.o \
           bus/retro-bus.o bus/retro-msg.o pkg/retro-pkg.o \
-          wallpaper/retro-wallpaper.o
-PROGOBJS = $(MAINOBJS) bar/frontpanel.o bar/notify.o desk/image.o \
+          wallpaper/retro-wallpaper.o shot/retro-shot.o
+PROGOBJS = $(MAINOBJS) bar/frontpanel.o bar/notify.o bar/sni.o desk/image.o \
           display/randr.o calc/expr.o main/retro.o
 # the optional package: the D-Bus stand-in (make install-dbus)
-DBUSOBJS = dbus/retro-dbus.o dbus/wire.o dbus/services.o
+DBUSOBJS = dbus/retro-dbus.o dbus/wire.o dbus/services.o dbus/sni.o
 TESTOBJS = tests/unit.o tests/testclient.o tests/drive.o
 NAMES   = retro-wm retro-bar retro-desk retro-run retro-net retro-session \
           retro-settings retro-bt retro-display retro-calc retro-files \
           retro-programs retro-about retro-bus retro-msg retro-pkg \
-          retro-wallpaper
+          retro-wallpaper retro-shot
 TESTBINS = tests/unit tests/testclient tests/drive
 # Theme modules: one C file each, loaded at run time.  Add yours here, or
 # build it anywhere with `retro-settings --install-theme mytheme.c`.
@@ -72,7 +72,7 @@ lib/config.o: config.h
 desk/retro-desk.o desk/image.o tests/unit.o programs/retro-programs.o \
    wallpaper/retro-wallpaper.o: \
    desk/image.h
-bar/retro-bar.o bar/frontpanel.o bar/notify.o: bar/bar.h desk/image.h
+bar/retro-bar.o bar/frontpanel.o bar/notify.o bar/sni.o: bar/bar.h desk/image.h
 display/retro-display.o display/randr.o tests/unit.o: display/randr.h
 calc/retro-calc.o calc/expr.o tests/unit.o: calc/expr.h
 
@@ -114,6 +114,8 @@ pkg/retro-pkg.o: pkg/retro-pkg.c
 	$(CC) $(CFLAGS) $(DIRDEFS) $(X_CFLAGS) -Dmain=retro_pkg_main -c -o $@ pkg/retro-pkg.c
 wallpaper/retro-wallpaper.o: wallpaper/retro-wallpaper.c
 	$(CC) $(CFLAGS) $(DIRDEFS) $(X_CFLAGS) -Dmain=retro_wallpaper_main -c -o $@ wallpaper/retro-wallpaper.c
+shot/retro-shot.o: shot/retro-shot.c
+	$(CC) $(CFLAGS) $(DIRDEFS) $(X_CFLAGS) -Dmain=retro_shot_main -c -o $@ shot/retro-shot.c
 
 bin/retro: $(PROGOBJS) $(LIB)
 	mkdir -p bin
@@ -125,7 +127,7 @@ bin/retro-dbus: $(DBUSOBJS) $(LIB)
 $(DBUSOBJS): lib/retroui.h dbus/dbus.h
 
 # the wallpapers are drawn by a small C program, not shipped as binaries
-tools/mkwall: tools/mkwall.c
+tools/mkwall: tools/mkwall.c lib/pngenc.c
 	$(CC) $(CFLAGS) -o $@ tools/mkwall.c -lm
 $(WALLSTAMP): tools/mkwall
 	mkdir -p wallpapers

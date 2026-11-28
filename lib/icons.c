@@ -90,7 +90,7 @@ rui_icon_guess(const char *cmd)
 	static const char *const settings[] = { "retro-settings", "lxappearance",
 		"xfce4-settings-manager", NULL };
 	static const char *const displays[] = { "retro-display", "@screensaver",
-		"retro-wallpaper",
+		"retro-wallpaper", "retro-shot",
 		"xscreensaver-settings", "xscreensaver-demo", "arandr", "xrandr",
 		NULL };
 	static const char *const monitors[] = { "top", "htop", "btop", "xload",

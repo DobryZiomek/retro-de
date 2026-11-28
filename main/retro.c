@@ -18,7 +18,7 @@
 	X(retro_files, "retro-files") X(retro_programs, "retro-programs") \
 	X(retro_about, "retro-about") X(retro_bus, "retro-bus") \
 	X(retro_msg, "retro-msg") X(retro_pkg, "retro-pkg") \
-	X(retro_wallpaper, "retro-wallpaper")
+	X(retro_wallpaper, "retro-wallpaper") X(retro_shot, "retro-shot")
 
 #define DECLARE(fn, name) int fn##_main(int argc, char **argv);
 PROGRAMS(DECLARE)

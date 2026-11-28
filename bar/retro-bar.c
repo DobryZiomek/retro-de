@@ -248,6 +248,30 @@ tray_layout(void)
 		    i * (sz + 2), y, (unsigned)sz, (unsigned)sz);
 }
 
+/* the size of one tray slot, XEMBED or StatusNotifierItem */
+int
+tray_slot(void)
+{
+	int sz = tray_size();
+
+	return bar.r_tray.h && sz > bar.r_tray.h ? bar.r_tray.h : sz;
+}
+
+/* a click on one of the StatusNotifierItem icons after the XEMBED ones */
+int
+tray_sni_click(XButtonEvent *e)
+{
+	int sz = tray_slot(), k;
+
+	if (!sni_count() || !rui_in_rect(bar.r_tray, e->x, e->y))
+		return 0;
+	k = (e->x - bar.r_tray.x - 2) / (sz + 2) - bar.nicons;
+	if (k < 0 || k >= sni_count())
+		return 0;
+	sni_click(k, e);
+	return 1;
+}
+
 static void
 tray_init(void)
 {
@@ -793,7 +817,8 @@ layout(void)
 		ap->r.h = bar.h - 6;
 		right -= 2;
 	}
-	bar.r_tray.w = bar.nicons ? bar.nicons * (isz + 2) + 2 : 0;
+	bar.r_tray.w = bar.nicons + sni_count() ? (bar.nicons + sni_count()) *
+	    (isz + 2) + 2 : 0;
 	bar.r_tray.x = right - bar.r_tray.w;
 	bar.r_tray.y = 3;
 	bar.r_tray.h = bar.h - 6;
@@ -998,6 +1023,7 @@ draw(void)
 	if (bar.r_tray.w)
 		rui_bevel(s, bar.r_tray.x, bar.r_tray.y, bar.r_tray.w, bar.r_tray.h,
 		    RUI_SUNKEN_THIN);
+	sni_draw(s, bar.nicons, tray_slot());
 	for (i = 0; i < bar.nap; i++)
 		if (bar.ap[i].r.w)
 			draw_applet(s, &bar.ap[i]);
@@ -1427,6 +1453,8 @@ bar_click(XButtonEvent *e)
 {
 	int i, pw = bar.h - 6;
 
+	if (tray_sni_click(e))
+		return;
 	if (bar.fp) {
 		fp_click(e);
 		return;
@@ -1976,6 +2004,7 @@ main(int argc, char **argv)
 	vol_close();
 	tray_shutdown();
 	notify_shutdown();
+	sni_shutdown_bar();
 	for (i = 0; i < bar.ntasks; i++) {
 		free(bar.tasks[i].title);
 		image_free(bar.tasks[i].icon);

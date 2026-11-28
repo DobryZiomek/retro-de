@@ -10,7 +10,7 @@
 ![X11](https://img.shields.io/badge/X11-Xlib%20%2B%20Xft-3a6ea5?style=flat-square)
 ![Linux](https://img.shields.io/badge/Linux-any%20init-c03030?style=flat-square)
 ![BSD](https://img.shields.io/badge/Open%20%C2%B7%20Free%20%C2%B7%20NetBSD-supported-a08020?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-301%20checks-30a030?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-306%20checks-30a030?style=flat-square)
 ![Version](https://img.shields.io/badge/version-1.3-6a4c93?style=flat-square)
 
 <img src="docs/screenshots/cde.png" alt="retro-de with the CDE front panel and the About window" width="88%">
@@ -71,6 +71,8 @@ runs a minute instead of a hundred.
 | 🚌 **D-Bus stand-in** | Optional `retro-dbus`: programs that need a session bus work without `dbus`; notifications and the file chooser portal go to retro-de |
 | 🖼️ **PNG and SVG** | Icons and wallpapers in PNG, SVG, XPM or PPM, decoded in-house (no libpng, zlib or librsvg) |
 | 📦 **Theme packages** | `.rtp` packages bring palettes, wallpapers and icon themes; `retro-pkg install --apply` |
+| 🧷 **Tray for every program** | Icons of programs that only speak StatusNotifierItem (Discord, Telegram, Steam, nm-applet, Electron, Qt) show in the tray next to the XEMBED ones, with their own menus |
+| 📸 **Screenshots** | `retro-shot`: Print for the screen, Shift+Print for an area or a window, Alt+Print for the active window; PNG, clipboard, a notification with a preview |
 | 📺 **Wallpaper on a CRT** | `retro-wallpaper` previews your wallpaper on an old monitor, with scan lines, and degausses when applied |
 
 ## Quick start
@@ -112,6 +114,7 @@ DISPLAY=:2 PATH="$PWD/bin:$PATH" RETRO_DE_DATA_DIR="$PWD" retro-session
 | `retro-bus` | The desktop's own message bus (instead of D-Bus); started by `retro-session` |
 | `retro-msg` | Talk to the bus from the shell: calls, events, notifications, script services |
 | `retro-wallpaper` | Wallpaper chooser with a CRT-monitor preview |
+| `retro-shot` | Screenshots of the screen, a window or an area, as PNG |
 | `retro-pkg` | Installs, applies and makes theme packages (`.rtp`) |
 | `retro-dbus` | *Optional package:* a D-Bus session bus stand-in with notifications and portals |
 | `retro-about` | About retro-de and this computer (`-t` prints it) |
@@ -322,6 +325,7 @@ The desktop answers on it itself:
 | Name | Interface | Goes to |
 |---|---|---|
 | `org.freedesktop.Notifications` | `Notify` (app name, icon, actions, urgency, timeout, replaces), `CloseNotification`, `GetCapabilities`; the `ActionInvoked` and `NotificationClosed` signals come back | retro-bar's notifications |
+| `org.kde.StatusNotifierWatcher` | `RegisterStatusNotifierItem`, `RegisterStatusNotifierHost`, its properties and signals; the items' properties, `Activate`, `ContextMenu`, `Scroll` and their `com.canonical.dbusmenu` menus | icons in retro-bar's tray |
 | `org.freedesktop.portal.Desktop` | `FileChooser.OpenFile`, `SaveFile`, `SaveFiles` | a **retro-files** chooser window (`retro-files --choose`) |
 | | `OpenURI.OpenURI` | the default browser, file manager or editor |
 | | `Settings.Read`, `ReadOne`, `ReadAll` (color-scheme) | |
@@ -335,8 +339,50 @@ in `retro.conf`:
 - `dbus_notifications = off` leaves `org.freedesktop.Notifications` to
   another daemon.
 - `dbus_portal = off` leaves the portal names to xdg-desktop-portal.
+- `dbus_tray = off` leaves the tray watcher to another host.
 
 `RETRO_DEBUG=1` logs every message.
+
+**Tray icons through D-Bus.** Many programs no longer use the old X tray
+(XEMBED). They announce a StatusNotifierItem on D-Bus instead, and without
+a host for it they have no tray icon at all. retro-dbus is that host
+(`org.kde.StatusNotifierWatcher`). It reads each item's title, status and
+icon, and passes them to retro-bar, which shows them in the tray after the
+XEMBED icons:
+
+- **Icons:** an icon name is looked up in the program's own icon folder,
+  your `icon_theme`, hicolor and the usual themes. A bitmap the program
+  sends is kept as a small XPM.
+- **Clicks:** left click runs the program's action, right click opens its
+  own menu (`com.canonical.dbusmenu`, drawn as a retro-de menu, with
+  submenus and check marks), middle click is the secondary action, and the
+  wheel scrolls.
+- **Attention:** a red dot marks an item that wants attention. Passive
+  items are hidden.
+- `dbus_tray = off` leaves the watcher to another tray host.
+
+## Screenshots: retro-shot
+
+| Keys | Takes |
+|---|---|
+| Print | the whole screen |
+| Shift+Print | an area you drag out, or the window you click |
+| Alt+Print | the active window, with its frame |
+
+```sh
+retro-shot                 # the screen
+retro-shot -s              # drag out an area (a click takes that window)
+retro-shot -w -d 3         # the active window, after 3 seconds
+retro-shot -c              # ... and put it on the clipboard as well
+retro-shot -q -o shot.png  # no notification, this file name
+```
+
+Pictures are saved as PNG in `screenshot_dir` (`retro.conf`; default
+`~/Pictures`, else your home folder) as `Screenshot DATE TIME.png`. The
+file name is printed. A notification shows a preview with **Open** and
+**Show folder**. With `-c` the picture stays on the clipboard (as
+`image/png` and as the file) until something else is copied. The PNG
+encoder is retro-de's own (`lib/pngenc.c`).
 
 ## Theme packages: retro-pkg
 

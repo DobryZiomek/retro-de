@@ -100,6 +100,8 @@ void        bus_signal(Conn *c, const char *dest, const char *path,
                        const char *iface, const char *member, const char *sig,
                        const DBuf *body);
 extern const char *bus_address;               /* unix:path=...            */
+int         bus_add_match(Conn *c, const char *rule);
+const char *bus_owner(const char *name);       /* unique name, or NULL    */
 
 /* --------------------------------------- built-in services (services.c) */
 
@@ -108,5 +110,12 @@ void services_init(void);
 int  services_fds(struct pollfd *p, int max, int *timeout_ms);
 void services_handle(struct pollfd *p, int n);
 void services_child(pid_t pid, int status);    /* a child process ended   */
+
+/* -------------------------------------------- tray icons (sni.c) */
+
+void sni_init(void);
+/* a retro-bus call to the "sni" service; 1 if it was one */
+int  sni_bus_call(const RuiBusMsg *m);
+void sni_shutdown(void);
 
 #endif

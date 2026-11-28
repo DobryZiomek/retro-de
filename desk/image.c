@@ -414,7 +414,7 @@ load_xpm(RuiApp *app, const char *buf, size_t len)
 				d[2] = cols[ci].b;
 				if (img->alpha)
 					img->alpha[(size_t)y * (size_t)w + (size_t)x] =
-					    !cols[ci].transparent;
+					    cols[ci].transparent ? 0 : 255;
 			}
 		}
 	}
